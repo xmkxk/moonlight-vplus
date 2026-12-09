@@ -47,6 +47,7 @@ open class AndroidNativePointerCaptureProvider(
 
     override fun showCursor() {
         super.showCursor()
+        notifyCaptureLost()
         inputManager.unregisterInputDeviceListener(this)
         targetView.releasePointerCapture()
     }
@@ -60,7 +61,11 @@ open class AndroidNativePointerCaptureProvider(
     }
 
     override fun onWindowFocusChanged(focusActive: Boolean) {
-        if (!focusActive || !isCapturing || isCursorVisible) {
+        if (!focusActive) {
+            notifyCaptureLost()
+            return
+        }
+        if (!isCapturing || isCursorVisible) {
             return
         }
 
@@ -108,8 +113,11 @@ open class AndroidNativePointerCaptureProvider(
     }
 
     override fun onInputDeviceRemoved(deviceId: Int) {
-        if (targetView.hasPointerCapture() && !hasCaptureCompatibleInputDevice()) {
-            targetView.releasePointerCapture()
+        if (targetView.hasPointerCapture()) {
+            notifyCaptureLost()
+            if (!hasCaptureCompatibleInputDevice()) {
+                targetView.releasePointerCapture()
+            }
         }
     }
 
@@ -189,8 +197,11 @@ class AndroidExternalPointerCaptureProvider(
     }
 
     override fun onInputDeviceRemoved(deviceId: Int) {
-        if (hasActivePointerCapture() && !hasCaptureCompatibleInputDevice()) {
-            captureTargets.forEach(View::releasePointerCapture)
+        if (hasActivePointerCapture()) {
+            notifyCaptureLost()
+            if (!hasCaptureCompatibleInputDevice()) {
+                captureTargets.forEach(View::releasePointerCapture)
+            }
         }
     }
 

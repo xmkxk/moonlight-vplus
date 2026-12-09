@@ -12,6 +12,7 @@ import android.view.View
 import android.view.ViewConfiguration
 import android.widget.Toast
 import androidx.annotation.RequiresApi
+import com.limelight.binding.input.RelativeMouseDeltaAccumulator
 import com.limelight.binding.input.touch.AbsoluteTouchContext
 import com.limelight.binding.input.touch.EnhancedTouchGestureRouteOwner
 import com.limelight.binding.input.touch.NativeTouchContext
@@ -163,6 +164,7 @@ class TouchInputHandler(private val game: Game) {
     var detectMouseMiddleDown = false     // 键盘处理也会读写
     private var relativeTouchpadRemainderX = 0f
     private var relativeTouchpadRemainderY = 0f
+    private val capturedMouseDeltaAccumulator = RelativeMouseDeltaAccumulator()
     private lateinit var nonRootTouchpadHandler: NonRootTouchpadHandler
     private lateinit var hardwareTouchpadGesture: HardwareTouchpadGesture
     private val systemScrollX = TouchpadScrollScaler()
@@ -401,21 +403,13 @@ class TouchInputHandler(private val game: Game) {
                         rawDeltaX,
                         rawDeltaY
                     )
-                    val (deltaX, deltaY) = scaleRelativeTouchpadDelta(
+                    val (deltaX, deltaY) = scaleCapturedRelativeDelta(
                         event,
                         correctedDeltaX,
                         correctedDeltaY
                     )
                     if (deltaX.toInt() != 0 || deltaY.toInt() != 0) {
-                        if (game.prefConfig.absoluteMouseMode) {
-                            val activeStreamView = game.activeStreamView!!
-                            game.conn?.sendMouseMoveAsMousePosition(
-                                deltaX, deltaY,
-                                activeStreamView.width.toShort(), activeStreamView.height.toShort()
-                            )
-                        } else {
-                            game.conn?.sendMouseMove(deltaX, deltaY)
-                        }
+                        sendCapturedMouseMove(deltaX, deltaY)
                     }
                 } else if (allowsAbsoluteMouseFallback(game.prefConfig.externalMouseMode, eventSource, event.getToolType(0))) {
                     if ((eventSource and InputDevice.SOURCE_CLASS_POSITION) != 0) {
@@ -1652,8 +1646,19 @@ class TouchInputHandler(private val game: Game) {
         }
     }
 
-    private fun scaleRelativeTouchpadDelta(event: MotionEvent, deltaX: Float, deltaY: Float): Pair<Short, Short> {
-        if ((event.source and InputDevice.SOURCE_TOUCHPAD) != InputDevice.SOURCE_TOUCHPAD) {
+    private fun scaleCapturedRelativeDelta(event: MotionEvent, deltaX: Float, deltaY: Float): Pair<Short, Short> {
+        val source = event.source
+        if (source == InputDevice.SOURCE_MOUSE_RELATIVE) {
+            val (scaledX, scaledY) = capturedMouseDeltaAccumulator.scale(
+                deltaX,
+                deltaY,
+                game.prefConfig.capturedMousePointerSpeedPercent
+            )
+            return scaledX.coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt()).toShort() to
+                scaledY.coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt()).toShort()
+        }
+
+        if ((source and InputDevice.SOURCE_TOUCHPAD) != InputDevice.SOURCE_TOUCHPAD) {
             relativeTouchpadRemainderX = 0f
             relativeTouchpadRemainderY = 0f
             return deltaX.toInt().toShort() to deltaY.toInt().toShort()
@@ -1674,6 +1679,26 @@ class TouchInputHandler(private val game: Game) {
         relativeTouchpadRemainderY = remainderY
         return scaledX.coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt()).toShort() to
             scaledY.coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt()).toShort()
+    }
+
+    private fun sendCapturedMouseMove(deltaX: Short, deltaY: Short) {
+        val activeStreamView = game.activeStreamView ?: return
+        val localCursorContext = relativeTouchContextMap.firstOrNull() as? RelativeTouchContext
+        if (localCursorContext?.sendCapturedMouseMove(deltaX, deltaY, activeStreamView) == true) {
+            return
+        }
+        if (game.prefConfig.absoluteMouseMode) {
+            game.conn?.sendMouseMoveAsMousePosition(
+                deltaX, deltaY,
+                activeStreamView.width.toShort(), activeStreamView.height.toShort()
+            )
+        } else {
+            game.conn?.sendMouseMove(deltaX, deltaY)
+        }
+    }
+
+    fun resetCapturedMouseRemainder() {
+        capturedMouseDeltaAccumulator.reset()
     }
 
     @RequiresApi(34)

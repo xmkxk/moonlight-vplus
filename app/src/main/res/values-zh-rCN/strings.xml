@@ -741,6 +741,9 @@
     <string name="summary_hardware_touchpad_pointer_speed">调整平板触摸板移动指针的快慢。</string>
     <string name="dialog_title_hardware_touchpad_pointer_speed">调高加快指针，调低减慢指针。</string>
     <string name="suffix_hardware_touchpad_pointer_speed">%</string>
+    <string name="title_captured_mouse_pointer_speed">捕获指针模式下的外接鼠标速度</string>
+    <string name="summary_captured_mouse_pointer_speed">仅在指针捕获模式下调整外接鼠标相对移动速度。默认 100%（1.0 倍）。</string>
+    <string name="dialog_title_captured_mouse_pointer_speed">调整启用指针捕获时外接鼠标的移动速度。</string>
     <string name="title_checkbox_enable_esc_menu">双击按键打开串流菜单</string>
     <string name="summary_checkbox_enable_esc_menu">双击所选按键打开串流返回菜单；单击仍会发送到主机。</string>
     <string name="title_list_esc_menu_key">串流菜单快捷键</string>

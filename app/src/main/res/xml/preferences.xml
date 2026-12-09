@@ -853,6 +853,16 @@
                     android:summary="@string/summary_hardware_touchpad_pointer_speed"
                     android:text="@string/suffix_hardware_touchpad_pointer_speed"
                     android:title="@string/title_hardware_touchpad_pointer_speed" />
+                <com.limelight.preferences.SeekBarPreference
+                    android:key="seekbar_captured_mouse_pointer_speed"
+                    android:dialogMessage="@string/dialog_title_captured_mouse_pointer_speed"
+                    seekbar:min="50"
+                    seekbar:step="10"
+                    android:max="400"
+                    android:defaultValue="100"
+                    android:summary="@string/summary_captured_mouse_pointer_speed"
+                    android:text="@string/suffix_hardware_touchpad_pointer_speed"
+                    android:title="@string/title_captured_mouse_pointer_speed" />
                 <CheckBoxPreference
                     android:key="checkbox_mouse_nav_buttons"
                     android:title="@string/title_checkbox_mouse_nav_buttons"

@@ -177,6 +177,24 @@ class RelativeTouchContext(
         }
     }
 
+    /** Keeps captured relative movement and the locally predicted cursor on the same deltas. */
+    fun sendCapturedMouseMove(deltaX: Short, deltaY: Short, referenceView: View): Boolean {
+        val renderer = localCursorRenderer
+        if (renderer == null || !enableLocalCursorRendering) {
+            return false
+        }
+
+        renderer.updateCursorPosition(deltaX.toFloat(), deltaY.toFloat())
+        val position = renderer.getCursorAbsolutePosition()
+        conn.sendMousePosition(
+            position[0].toInt().toShort(),
+            position[1].toInt().toShort(),
+            referenceView.width.toShort(),
+            referenceView.height.toShort()
+        )
+        return true
+    }
+
     override fun getActionIndex(): Int = actionIndex
 
     private fun isWithinTapBounds(touchX: Int, touchY: Int): Boolean {

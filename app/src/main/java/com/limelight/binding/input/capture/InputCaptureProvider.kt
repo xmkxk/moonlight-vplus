@@ -7,6 +7,15 @@ open class InputCaptureProvider {
 
     protected var isCapturing = false
     protected var isCursorVisible = false
+    private var captureLostListener: (() -> Unit)? = null
+
+    fun setCaptureLostListener(listener: (() -> Unit)?) {
+        captureLostListener = listener
+    }
+
+    protected fun notifyCaptureLost() {
+        captureLostListener?.invoke()
+    }
 
     open fun enableCapture() {
         isCapturing = true
@@ -14,6 +23,7 @@ open class InputCaptureProvider {
     }
 
     open fun disableCapture() {
+        notifyCaptureLost()
         isCapturing = false
         showCursor()
     }

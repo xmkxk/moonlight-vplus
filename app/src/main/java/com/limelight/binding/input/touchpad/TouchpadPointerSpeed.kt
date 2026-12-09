@@ -26,10 +26,16 @@ object TouchpadPointerSpeed {
      * same percentage scales those counts directly. Fractional counts are kept
      * until they add up to a whole count.
      */
-    fun scaleRelativeDelta(delta: Float, remainder: Float, speedPercent: Int): Pair<Int, Float> {
+    fun scaleRelativeDelta(
+        delta: Float,
+        remainder: Float,
+        speedPercent: Int,
+        minSpeedPercent: Int = PreferenceConfiguration.MIN_HARDWARE_TOUCHPAD_POINTER_SPEED,
+        maxSpeedPercent: Int = PreferenceConfiguration.MAX_HARDWARE_TOUCHPAD_POINTER_SPEED
+    ): Pair<Int, Float> {
         val bounded = speedPercent.coerceIn(
-            PreferenceConfiguration.MIN_HARDWARE_TOUCHPAD_POINTER_SPEED,
-            PreferenceConfiguration.MAX_HARDWARE_TOUCHPAD_POINTER_SPEED
+            minSpeedPercent,
+            maxSpeedPercent
         )
         val scaled = delta * (bounded / 100f) + remainder
         val whole = scaled.toInt()

@@ -101,6 +101,8 @@ class PreferenceConfiguration internal constructor(val supportsDesktopMouseMode:
     var optimizeHardwareTouchpad = false
     /** Percent. 100 keeps the physical touchpad size reported to the host. */
     var hardwareTouchpadPointerSpeedPercent = DEFAULT_HARDWARE_TOUCHPAD_POINTER_SPEED
+    /** Percent. 100 preserves captured relative mouse movement. */
+    var capturedMousePointerSpeedPercent = DEFAULT_CAPTURED_MOUSE_POINTER_SPEED
     //自定义按键映射
     var enableCustomKeyMap = false
     var enableShizukuAccessibility = false
@@ -447,6 +449,7 @@ class PreferenceConfiguration internal constructor(val supportsDesktopMouseMode:
                 .putBoolean(ENABLE_LOCAL_CURSOR_RENDERING_PREF_STRING, enableLocalCursorRendering)
                 .putBoolean(OPTIMIZE_HARDWARE_TOUCHPAD_PREF_STRING, optimizeHardwareTouchpad)
                 .putInt(HARDWARE_TOUCHPAD_POINTER_SPEED_PREF_STRING, hardwareTouchpadPointerSpeedPercent)
+                .putInt(CAPTURED_MOUSE_POINTER_SPEED_PREF_STRING, capturedMousePointerSpeedPercent)
                 .putFloat(GYRO_SENSITIVITY_MULTIPLIER_PREF_STRING, gyroSensitivityMultiplier)
                 .putBoolean(GYRO_INVERT_X_AXIS_PREF_STRING, gyroInvertXAxis)
                 .putBoolean(GYRO_INVERT_Y_AXIS_PREF_STRING, gyroInvertYAxis)
@@ -652,6 +655,7 @@ class PreferenceConfiguration internal constructor(val supportsDesktopMouseMode:
         copy.enableLocalCursorRendering = this.enableLocalCursorRendering
         copy.optimizeHardwareTouchpad = this.optimizeHardwareTouchpad
         copy.hardwareTouchpadPointerSpeedPercent = this.hardwareTouchpadPointerSpeedPercent
+        copy.capturedMousePointerSpeedPercent = this.capturedMousePointerSpeedPercent
         copy.gyroToRightStick = this.gyroToRightStick
         copy.gyroToMouse = this.gyroToMouse
         copy.gyroSensitivityMultiplier = this.gyroSensitivityMultiplier
@@ -682,6 +686,7 @@ class PreferenceConfiguration internal constructor(val supportsDesktopMouseMode:
         private const val ENABLE_LOCAL_CURSOR_RENDERING_PREF_STRING = "pref_enable_local_cursor_rendering"
         private const val OPTIMIZE_HARDWARE_TOUCHPAD_PREF_STRING = "checkbox_optimize_hardware_touchpad"
         private const val HARDWARE_TOUCHPAD_POINTER_SPEED_PREF_STRING = "seekbar_hardware_touchpad_pointer_speed"
+        private const val CAPTURED_MOUSE_POINTER_SPEED_PREF_STRING = "seekbar_captured_mouse_pointer_speed"
 
         private const val LEGACY_RES_FPS_PREF_STRING = "list_resolution_fps"
         private const val LEGACY_ENABLE_51_SURROUND_PREF_STRING = "checkbox_51_surround"
@@ -1054,6 +1059,9 @@ class PreferenceConfiguration internal constructor(val supportsDesktopMouseMode:
         const val DEFAULT_HARDWARE_TOUCHPAD_POINTER_SPEED = 100
         const val MIN_HARDWARE_TOUCHPAD_POINTER_SPEED = 50
         const val MAX_HARDWARE_TOUCHPAD_POINTER_SPEED = 300
+        const val DEFAULT_CAPTURED_MOUSE_POINTER_SPEED = 100
+        const val MIN_CAPTURED_MOUSE_POINTER_SPEED = 50
+        const val MAX_CAPTURED_MOUSE_POINTER_SPEED = 400
 
         private const val DEFAULT_REVERSE_RESOLUTION = false
         private const val DEFAULT_ROTABLE_SCREEN = false
@@ -1661,6 +1669,10 @@ class PreferenceConfiguration internal constructor(val supportsDesktopMouseMode:
                 HARDWARE_TOUCHPAD_POINTER_SPEED_PREF_STRING,
                 DEFAULT_HARDWARE_TOUCHPAD_POINTER_SPEED
             ).coerceIn(MIN_HARDWARE_TOUCHPAD_POINTER_SPEED, MAX_HARDWARE_TOUCHPAD_POINTER_SPEED)
+            config.capturedMousePointerSpeedPercent = prefs.getInt(
+                CAPTURED_MOUSE_POINTER_SPEED_PREF_STRING,
+                DEFAULT_CAPTURED_MOUSE_POINTER_SPEED
+            ).coerceIn(MIN_CAPTURED_MOUSE_POINTER_SPEED, MAX_CAPTURED_MOUSE_POINTER_SPEED)
             config.enableCustomKeyMap = prefs.getBoolean("checkbox_special_key_map", false)
             config.enableShizukuAccessibility = prefs.getBoolean("checkbox_shizuku_keyboard_accessibility", false)
             config.fixMouseMiddle = prefs.getBoolean("checkbox_mouse_middle", false)

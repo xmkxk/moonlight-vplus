@@ -551,7 +551,9 @@ class Game : ThemedComponentActivity(), SurfaceHolder.Callback,
         jitterMonitorManager = JitterMonitorManager(this, prefConfig)
         jitterMonitorManager?.initialize()
 
-        inputCaptureProvider = InputCaptureManager.getInputCaptureProvider(this, this)
+        inputCaptureProvider = observeInputCaptureProvider(
+            InputCaptureManager.getInputCaptureProvider(this, this)
+        )
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             streamView.setOnCapturedPointerListener { _, event ->
@@ -829,11 +831,13 @@ class Game : ThemedComponentActivity(), SurfaceHolder.Callback,
                 prepareExternalCaptureHost()
                 inputCaptureProvider.disableCapture()
                 inputCaptureProvider.destroy()
-                inputCaptureProvider = InputCaptureManager.getInputCaptureProviderForExternalDisplay(
-                    this@Game,
-                    this@Game,
-                    findViewById(R.id.backgroundTouchView),
-                    externalStreamView
+                inputCaptureProvider = observeInputCaptureProvider(
+                    InputCaptureManager.getInputCaptureProviderForExternalDisplay(
+                        this@Game,
+                        this@Game,
+                        findViewById(R.id.backgroundTouchView),
+                        externalStreamView
+                    )
                 )
                 externalCaptureProviderReady = true
                 cursorServiceManager.setExternalDisplayActive(true)
@@ -846,7 +850,9 @@ class Game : ThemedComponentActivity(), SurfaceHolder.Callback,
                 retargetTouchContexts(this@Game.streamView)
                 inputCaptureProvider.disableCapture()
                 inputCaptureProvider.destroy()
-                inputCaptureProvider = InputCaptureManager.getInputCaptureProvider(this@Game, this@Game)
+                inputCaptureProvider = observeInputCaptureProvider(
+                    InputCaptureManager.getInputCaptureProvider(this@Game, this@Game)
+                )
                 releaseExternalCaptureHost()
                 setInputGrabState(grabbedInput)
                 cursorServiceManager.setExternalDisplayActive(false)
@@ -858,11 +864,13 @@ class Game : ThemedComponentActivity(), SurfaceHolder.Callback,
                 setupStreamViewListeners(streamView)
                 inputCaptureProvider.disableCapture()
                 inputCaptureProvider.destroy()
-                inputCaptureProvider = InputCaptureManager.getInputCaptureProviderForExternalDisplay(
-                    this@Game,
-                    this@Game,
-                    findViewById(R.id.backgroundTouchView),
-                    streamView
+                inputCaptureProvider = observeInputCaptureProvider(
+                    InputCaptureManager.getInputCaptureProviderForExternalDisplay(
+                        this@Game,
+                        this@Game,
+                        findViewById(R.id.backgroundTouchView),
+                        streamView
+                    )
                 )
                 externalCaptureProviderReady = true
                 setInputGrabState(grabbedInput)
@@ -1620,12 +1628,22 @@ class Game : ThemedComponentActivity(), SurfaceHolder.Callback,
 
     internal fun refreshInputPreferencesForReconnect() {
         val latest = PreferenceConfiguration.readPreferences(this, currentTargetDisplay)
+        refreshCapturedMousePointerSpeed(latest.capturedMousePointerSpeedPercent)
         refreshDesktopMouseMode(
             latest.absoluteMouseMode,
             connectionRetained = false,
             externalMouseSelected = latest.enableNativeMousePointer
         )
         prefConfig.refreshControllerMotionPreferencesFrom(latest)
+    }
+
+    private fun refreshCapturedMousePointerSpeed(speedPercent: Int) {
+        if (prefConfig.capturedMousePointerSpeedPercent != speedPercent &&
+            ::touchInputHandler.isInitialized
+        ) {
+            touchInputHandler.resetCapturedMouseRemainder()
+        }
+        prefConfig.capturedMousePointerSpeedPercent = speedPercent
     }
 
     private fun refreshDesktopMouseMode(
@@ -1637,6 +1655,9 @@ class Game : ThemedComponentActivity(), SurfaceHolder.Callback,
         prefConfig.enableNativeMousePointer = externalMouseSelected
         prefConfig.absoluteMouseMode = enabled
         if (prefConfig.externalMouseMode == previousMode) return
+        if (::touchInputHandler.isInitialized) {
+            touchInputHandler.resetCapturedMouseRemainder()
+        }
 
         cursorVisible = prefConfig.usesSystemMousePointer
         if (connectionRetained) {
@@ -1714,6 +1735,7 @@ class Game : ThemedComponentActivity(), SurfaceHolder.Callback,
         // Extreme Resume can keep the connection alive and skip prepareConnection().
         if (connected) {
             val latest = PreferenceConfiguration.readPreferences(this, currentTargetDisplay)
+            refreshCapturedMousePointerSpeed(latest.capturedMousePointerSpeedPercent)
             refreshDesktopMouseMode(
                 latest.absoluteMouseMode,
                 connectionRetained = true,
@@ -2044,11 +2066,22 @@ class Game : ThemedComponentActivity(), SurfaceHolder.Callback,
         super.onWindowFocusChanged(hasFocus)
         resetVirtualKeyboardInput()
         inputCaptureProvider.onWindowFocusChanged(hasFocus)
+        if (!hasFocus && ::touchInputHandler.isInitialized) {
+            touchInputHandler.resetCapturedMouseRemainder()
+        }
         if (hasFocus) {
             // Android only delivers OnPrimaryClipChangedListener events while
             // the app holds input focus; clips copied in another app while
             // Game was paused are silently dropped. Re-poll on focus regain.
             clipboardSyncManager?.onFocusGained()
+        }
+    }
+
+    @RequiresApi(Build.VERSION_CODES.O)
+    override fun onPointerCaptureChanged(hasCapture: Boolean) {
+        super.onPointerCaptureChanged(hasCapture)
+        if (!hasCapture && ::touchInputHandler.isInitialized) {
+            touchInputHandler.resetCapturedMouseRemainder()
         }
     }
 
@@ -2605,6 +2638,7 @@ class Game : ThemedComponentActivity(), SurfaceHolder.Callback,
         val capturePointer = grab && !prefConfig.usesSystemMousePointer
         if (::touchInputHandler.isInitialized && (!grab || capturePointer != inputCaptureProvider.isCapturingEnabled())) {
             touchInputHandler.cancelNonRootTouchpad()
+            touchInputHandler.resetCapturedMouseRemainder()
         }
         if (!grab && ::touchInputHandler.isInitialized) {
             touchInputHandler.releaseMouseNavigationButtons()
@@ -2623,6 +2657,15 @@ class Game : ThemedComponentActivity(), SurfaceHolder.Callback,
         }
         setMetaKeyCaptureState(grab && connected)
         grabbedInput = grab
+    }
+
+    private fun observeInputCaptureProvider(provider: InputCaptureProvider): InputCaptureProvider {
+        provider.setCaptureLostListener {
+            if (::touchInputHandler.isInitialized) {
+                touchInputHandler.resetCapturedMouseRemainder()
+            }
+        }
+        return provider
     }
 
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
@@ -2887,6 +2930,7 @@ class Game : ThemedComponentActivity(), SurfaceHolder.Callback,
         if (::touchInputHandler.isInitialized) {
             touchInputHandler.cancelNonRootTouchpad()
             touchInputHandler.releaseMouseNavigationButtons()
+            touchInputHandler.resetCapturedMouseRemainder()
         }
         if (::keyboardInputHandler.isInitialized) {
             resetVirtualKeyboardInput()
