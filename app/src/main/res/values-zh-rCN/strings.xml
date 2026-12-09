@@ -744,6 +744,8 @@
     <string name="title_captured_mouse_pointer_speed">捕获指针模式下的外接鼠标速度</string>
     <string name="summary_captured_mouse_pointer_speed">仅在指针捕获模式下调整外接鼠标相对移动速度。默认 100%（1.0 倍）。</string>
     <string name="dialog_title_captured_mouse_pointer_speed">调整启用指针捕获时外接鼠标的移动速度。</string>
+    <string name="summary_game_menu_captured_mouse_pointer_speed">调整捕获指针模式下的外接鼠标速度；仅相对捕获模式生效。</string>
+    <string name="captured_mouse_speed_percent">%1$d%%</string>
     <string name="title_checkbox_enable_esc_menu">双击按键打开串流菜单</string>
     <string name="summary_checkbox_enable_esc_menu">双击所选按键打开串流返回菜单；单击仍会发送到主机。</string>
     <string name="title_list_esc_menu_key">串流菜单快捷键</string>

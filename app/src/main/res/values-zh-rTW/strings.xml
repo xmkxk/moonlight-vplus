@@ -1001,6 +1001,8 @@
     <string name="title_captured_mouse_pointer_speed">捕獲指標模式下的外接滑鼠速度</string>
     <string name="summary_captured_mouse_pointer_speed">僅在指標捕獲模式下調整外接滑鼠的相對移動速度。預設為 100%（1.0 倍）。</string>
     <string name="dialog_title_captured_mouse_pointer_speed">調整啟用指標捕獲時外接滑鼠的移動速度。</string>
+    <string name="summary_game_menu_captured_mouse_pointer_speed">調整指標捕獲模式下的外接滑鼠速度；僅相對捕獲模式生效。</string>
+    <string name="captured_mouse_speed_percent">%1$d%%</string>
     <string name="title_show_guide_button">顯示手把 Guide/Home 鍵</string>
     <string name="summary_show_guide_button">在螢幕虛擬手把上顯示原生手把 Guide/Home 鍵；它不是 Win+G 鍵盤快速鍵。</string>
     <string name="keyboard_picker_main">主鍵區</string>

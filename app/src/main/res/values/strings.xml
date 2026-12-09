@@ -568,6 +568,8 @@
     <string name="title_captured_mouse_pointer_speed">Captured mouse pointer speed</string>
     <string name="summary_captured_mouse_pointer_speed">Speed multiplier for relative mouse movement in pointer-capture mode only. Default is 100% (1.0x).</string>
     <string name="dialog_title_captured_mouse_pointer_speed">Adjust the speed multiplier for an external mouse while pointer capture is active.</string>
+    <string name="summary_game_menu_captured_mouse_pointer_speed">Adjust the captured external mouse speed. Only active in relative pointer-capture mode.</string>
+    <string name="captured_mouse_speed_percent">%1$d%%</string>
     <string name="title_checkbox_enable_esc_menu">Double-press key for stream menu</string>
     <string name="summary_checkbox_enable_esc_menu">Double-press the selected key to open the stream return menu; a single press is still sent to the host.</string>
     <string name="title_list_esc_menu_key">Stream menu shortcut key</string>

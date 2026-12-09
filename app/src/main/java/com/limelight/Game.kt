@@ -2817,6 +2817,20 @@ class Game : ThemedComponentActivity(), SurfaceHolder.Callback,
         enableNativeMousePointer(true)
     }
 
+    fun setCapturedMousePointerSpeed(percent: Int) {
+        val bounded = percent.coerceIn(
+            PreferenceConfiguration.MIN_CAPTURED_MOUSE_POINTER_SPEED,
+            PreferenceConfiguration.MAX_CAPTURED_MOUSE_POINTER_SPEED
+        )
+        if (prefConfig.capturedMousePointerSpeedPercent == bounded) return
+
+        prefConfig.capturedMousePointerSpeedPercent = bounded
+        if (::touchInputHandler.isInitialized) {
+            touchInputHandler.resetCapturedMouseRemainder()
+        }
+        prefConfig.writePreferences(this)
+    }
+
     fun toggleExternalMouseDesktopMode() {
         // The shortcut can arrive on the evdev reader thread, which has no Looper.
         runOnUiThread {
@@ -3693,7 +3707,12 @@ class Game : ThemedComponentActivity(), SurfaceHolder.Callback,
     }
 
     override fun mouseMove(deltaX: Int, deltaY: Int) {
-        conn?.sendMouseMove(deltaX.toShort(), deltaY.toShort())
+        // Root/Evdev capture reports integer counts here instead of MotionEvents.
+        if (::touchInputHandler.isInitialized) {
+            touchInputHandler.handleEvdevCapturedMouseMove(deltaX, deltaY)
+        } else {
+            conn?.sendMouseMove(deltaX.toShort(), deltaY.toShort())
+        }
     }
 
     override fun mouseButtonEvent(buttonId: Int, down: Boolean) {

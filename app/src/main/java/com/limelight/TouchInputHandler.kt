@@ -1649,13 +1649,7 @@ class TouchInputHandler(private val game: Game) {
     private fun scaleCapturedRelativeDelta(event: MotionEvent, deltaX: Float, deltaY: Float): Pair<Short, Short> {
         val source = event.source
         if (source == InputDevice.SOURCE_MOUSE_RELATIVE) {
-            val (scaledX, scaledY) = capturedMouseDeltaAccumulator.scale(
-                deltaX,
-                deltaY,
-                game.prefConfig.capturedMousePointerSpeedPercent
-            )
-            return scaledX.coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt()).toShort() to
-                scaledY.coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt()).toShort()
+            return scaleCapturedMouseDelta(deltaX, deltaY)
         }
 
         if ((source and InputDevice.SOURCE_TOUCHPAD) != InputDevice.SOURCE_TOUCHPAD) {
@@ -1679,6 +1673,23 @@ class TouchInputHandler(private val game: Game) {
         relativeTouchpadRemainderY = remainderY
         return scaledX.coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt()).toShort() to
             scaledY.coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt()).toShort()
+    }
+
+    private fun scaleCapturedMouseDelta(deltaX: Float, deltaY: Float): Pair<Short, Short> {
+        val (scaledX, scaledY) = capturedMouseDeltaAccumulator.scale(
+            deltaX,
+            deltaY,
+            game.prefConfig.capturedMousePointerSpeedPercent
+        )
+        return scaledX.coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt()).toShort() to
+            scaledY.coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt()).toShort()
+    }
+
+    fun handleEvdevCapturedMouseMove(deltaX: Int, deltaY: Int) {
+        val (scaledX, scaledY) = scaleCapturedMouseDelta(deltaX.toFloat(), deltaY.toFloat())
+        if (scaledX.toInt() != 0 || scaledY.toInt() != 0) {
+            sendCapturedMouseMove(scaledX, scaledY)
+        }
     }
 
     private fun sendCapturedMouseMove(deltaX: Short, deltaY: Short) {

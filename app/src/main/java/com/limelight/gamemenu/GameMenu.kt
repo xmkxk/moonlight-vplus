@@ -74,6 +74,7 @@ import com.limelight.perfhud.PerfHudDensity
 import com.limelight.preferences.CustomFrameRatesStore
 import com.limelight.preferences.PerfOverlayDisplayItemsPreference
 import com.limelight.preferences.PreferenceConfiguration
+import com.limelight.preferences.ExternalMouseMode
 import com.limelight.preferences.TouchModePreset
 import com.limelight.ui.UiDismissKeyHandler
 import com.limelight.ui.isGamepadNavigationSource
@@ -762,6 +763,23 @@ class GameMenu(
             )
         }
 
+        if (game.prefConfig.externalMouseMode == ExternalMouseMode.RELATIVE_CAPTURE &&
+            !game.prefConfig.screenDs5Touchpad
+        ) {
+            touchModeOptionsList.add(
+                MenuOption(
+                    label = getString(R.string.title_captured_mouse_pointer_speed),
+                    isWithGameFocus = false,
+                    runnable = Runnable { showCapturedMousePointerSpeedSheet() },
+                    iconKey = null,
+                    isShowIcon = false,
+                    isKeepDialog = true,
+                    subtitle = getString(R.string.summary_game_menu_captured_mouse_pointer_speed),
+                    presentation = GameMenuOptionPresentation.COMPATIBLE_ACTION
+                )
+            )
+        }
+
         if (game.prefConfig.screenDs5Touchpad) {
             val toggleSingleTap = Runnable {
                 game.screenDs5Touchpad.setSingleTapToClick(!game.prefConfig.screenDs5SingleTapToClick)
@@ -886,6 +904,35 @@ class GameMenu(
                 GameMenuPageLayout.TOUCH_MODE
             )
         }
+    }
+
+    private fun showCapturedMousePointerSpeedSheet() {
+        val current = game.prefConfig.capturedMousePointerSpeedPercent
+        val speeds = ((PreferenceConfiguration.MIN_CAPTURED_MOUSE_POINTER_SPEED..
+            PreferenceConfiguration.MAX_CAPTURED_MOUSE_POINTER_SPEED step 25) + current)
+            .distinct()
+            .sorted()
+        registerChildDialog(
+            AppActionSheet.show(
+                context = game,
+                title = getString(R.string.title_captured_mouse_pointer_speed),
+                supportingText = getString(R.string.summary_captured_mouse_pointer_speed),
+                actions = speeds.map { speed ->
+                    AppActionSheet.Action(
+                        id = speed,
+                        title = getString(R.string.captured_mouse_speed_percent, speed),
+                        trailingText = String.format(java.util.Locale.ROOT, "%.2fx", speed / 100f),
+                        checked = speed == current
+                    )
+                },
+                initialActionId = current,
+                singleChoice = true,
+                onAction = { action ->
+                    game.setCapturedMousePointerSpeed(action.id)
+                    refreshCurrentMenuPage()
+                }
+            )
+        )
     }
 
     private fun toggleLocalCursorRendering() {
