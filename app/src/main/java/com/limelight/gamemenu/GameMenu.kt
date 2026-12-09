@@ -920,7 +920,7 @@ class GameMenu(
                 actions = speeds.map { speed ->
                     AppActionSheet.Action(
                         id = speed,
-                        title = getString(R.string.captured_mouse_speed_percent, speed),
+                        title = game.getString(R.string.captured_mouse_speed_percent, speed),
                         trailingText = String.format(java.util.Locale.ROOT, "%.2fx", speed / 100f),
                         checked = speed == current
                     )
