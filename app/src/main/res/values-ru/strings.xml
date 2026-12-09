@@ -496,6 +496,9 @@
     <string name="summary_hardware_touchpad_pointer_speed">Скорость перемещения указателя тачпадом планшета.</string>
     <string name="dialog_title_hardware_touchpad_pointer_speed">Увеличьте, чтобы ускорить указатель, или уменьшите, чтобы замедлить.</string>
     <string name="suffix_hardware_touchpad_pointer_speed">%</string>
+    <string name="title_captured_mouse_pointer_speed">Скорость мыши в режиме захвата указателя</string>
+    <string name="summary_captured_mouse_pointer_speed">Множитель скорости относительного движения мыши только в режиме захвата указателя. По умолчанию 100% (1,0x).</string>
+    <string name="dialog_title_captured_mouse_pointer_speed">Настройте скорость внешней мыши при активном захвате указателя.</string>
     <string name="title_checkbox_enable_esc_menu">Меню по двойному нажатию</string>
     <string name="summary_checkbox_enable_esc_menu">Двойное нажатие выбранной клавиши открывает меню возврата. Одиночное передаётся на ПК.</string>
     <string name="title_list_esc_menu_key">Клавиша меню трансляции</string>
