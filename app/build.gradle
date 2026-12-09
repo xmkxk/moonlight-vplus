@@ -27,7 +27,7 @@ def escapeBuildConfigString = { value ->
     value.replace("\\", "\\\\").replace("\"", "\\\"")
 }
 def enableX86TestAbi = (project.findProperty("enableX86TestAbi") ?: "false").toString().toBoolean()
-def audioHapticsAppLabel = "Moonlight V+"
+def audioHapticsAppLabel = "V+ mouse"
 def audioHapticsSdkDir = (
         project.findProperty("audioHapticsSdkDir")
                 ?: localProperties.getProperty("audioHapticsSdkDir")
@@ -270,7 +270,7 @@ android {
             // TL;DR: Leave the following line alone!
             applicationIdSuffix ".qiin"
             resValue "string", "app_label", audioHapticsAppLabel
-            resValue "string", "app_label_root", "Moonlight (Root)"
+            resValue "string", "app_label_root", "V+ mouse"
 
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'

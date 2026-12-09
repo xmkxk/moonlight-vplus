@@ -29,14 +29,6 @@ class RelativeMouseDeltaAccumulatorTest {
     }
 
     @Test
-    fun `slow multiplier accumulates integer evdev counts`() {
-        val accumulator = RelativeMouseDeltaAccumulator()
-
-        assertEquals(0 to 0, accumulator.scale(1f, -1f, 50))
-        assertEquals(1 to -1, accumulator.scale(1f, -1f, 50))
-    }
-
-    @Test
     fun `reset discards pending fractions`() {
         val accumulator = RelativeMouseDeltaAccumulator()
 

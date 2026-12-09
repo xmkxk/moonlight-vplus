@@ -3707,12 +3707,7 @@ class Game : ThemedComponentActivity(), SurfaceHolder.Callback,
     }
 
     override fun mouseMove(deltaX: Int, deltaY: Int) {
-        // Root/Evdev capture reports integer counts here instead of MotionEvents.
-        if (::touchInputHandler.isInitialized) {
-            touchInputHandler.handleEvdevCapturedMouseMove(deltaX, deltaY)
-        } else {
-            conn?.sendMouseMove(deltaX.toShort(), deltaY.toShort())
-        }
+        conn?.sendMouseMove(deltaX.toShort(), deltaY.toShort())
     }
 
     override fun mouseButtonEvent(buttonId: Int, down: Boolean) {
